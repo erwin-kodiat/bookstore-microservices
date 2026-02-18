@@ -1,0 +1,63 @@
+<h1 class="page-title">Admin Dashboard</h1>
+
+<nav class="admin-nav">
+    <a href="/admin" class="<%= activeNav === 'dashboard' ? 'active' : '' %>">Dashboard</a>
+    <a href="/admin/books" class="<%= activeNav === 'books' ? 'active' : '' %>">Books</a>
+    <a href="/admin/orders" class="<%= activeNav === 'orders' ? 'active' : '' %>">Orders</a>
+    <a href="/admin/users" class="<%= activeNav === 'users' ? 'active' : '' %>">Users</a>
+</nav>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-number"><%= bookCount %></div>
+        <div class="stat-label">Total Books</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number"><%= orderCount %></div>
+        <div class="stat-label">Total Orders</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number"><%= customerCount %></div>
+        <div class="stat-label">Customers</div>
+    </div>
+    <div class="stat-card">
+        <div class="stat-number">$<%= parseFloat(revenue).toFixed(2) %></div>
+        <div class="stat-label">Revenue</div>
+    </div>
+</div>
+
+<h2 class="section-title">Recent Orders</h2>
+
+<% if (!recentOrders || recentOrders.length === 0) { %>
+<div class="empty-state" style="padding:2rem">
+    <p>No orders yet.</p>
+</div>
+<% } else { %>
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Customer</th>
+            <th>Total</th>
+            <th>Status</th>
+            <th>Date</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <% recentOrders.forEach(function(order) { %>
+        <tr>
+            <td><strong>#<%= order.id %></strong></td>
+            <td>
+                <%= order.user_name %><br>
+                <small class="text-muted"><%= order.user_email %></small>
+            </td>
+            <td><strong>$<%= parseFloat(order.total_price).toFixed(2) %></strong></td>
+            <td><span class="badge badge-<%= order.status %>"><%= order.status %></span></td>
+            <td><%= new Date(order.created_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) %></td>
+            <td><a href="/admin/order-detail/<%= order.id %>" class="btn btn-outline btn-sm">View</a></td>
+        </tr>
+        <% }); %>
+    </tbody>
+</table>
+<% } %>

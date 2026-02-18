@@ -1,0 +1,105 @@
+version: "3.9"
+
+services:
+
+  # ── API Gateway (Node.js/Express) ──────────────────────────────────────────
+  gateway:
+    build:
+      context: ./gateway
+      dockerfile: Dockerfile
+    container_name: bookstore_gateway
+    ports:
+      - "8082:8080"
+    environment:
+      PORT: 8080
+      SESSION_SECRET: "bookstore_session_secret_change_in_prod"
+      USER_SERVICE_URL: "http://user-service:8001"
+      BOOK_SERVICE_URL: "http://book-service:8002"
+      ORDER_SERVICE_URL: "http://order-service:8003"
+      BOOKS_PER_PAGE: 8
+      NODE_ENV: development
+    depends_on:
+      user-service:
+        condition: service_healthy
+      book-service:
+        condition: service_healthy
+      order-service:
+        condition: service_healthy
+    networks:
+      - bookstore_net
+
+  # ── User Service (Python/FastAPI) ──────────────────────────────────────────
+  user-service:
+    build:
+      context: ./user-service
+      dockerfile: Dockerfile
+    container_name: bookstore_users
+    expose:
+      - "8001"
+    environment:
+      DATABASE_URL: "sqlite:////data/users.db"
+      PORT: 8001
+    volumes:
+      - user_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8001/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - bookstore_net
+
+  # ── Book Service (Go/Gin) ──────────────────────────────────────────────────
+  book-service:
+    build:
+      context: ./book-service
+      dockerfile: Dockerfile
+    container_name: bookstore_books
+    expose:
+      - "8002"
+    environment:
+      DATABASE_PATH: "/data/books.db"
+      PORT: 8002
+    volumes:
+      - book_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8002/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+    networks:
+      - bookstore_net
+
+  # ── Order Service (Python/FastAPI) ─────────────────────────────────────────
+  order-service:
+    build:
+      context: ./order-service
+      dockerfile: Dockerfile
+    container_name: bookstore_orders
+    expose:
+      - "8003"
+    environment:
+      DATABASE_URL: "sqlite:////data/orders.db"
+      BOOK_SERVICE_URL: "http://book-service:8002"
+      PORT: 8003
+    volumes:
+      - order_data:/data
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8003/health"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    networks:
+      - bookstore_net
+
+volumes:
+  user_data:
+  book_data:
+  order_data:
+
+networks:
+  bookstore_net:
+    driver: bridge

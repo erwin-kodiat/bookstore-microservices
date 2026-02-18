@@ -1,0 +1,36 @@
+<h1 class="page-title">My Orders</h1>
+
+<% if (!orders || orders.length === 0) { %>
+<div class="empty-state">
+    <div class="empty-icon">📦</div>
+    <p>You haven't placed any orders yet.</p>
+    <a href="/" class="btn btn-primary">Browse Books</a>
+</div>
+<% } else { %>
+
+<table class="data-table">
+    <thead>
+        <tr>
+            <th>Order #</th>
+            <th>Date</th>
+            <th>Shipping To</th>
+            <th>Total</th>
+            <th>Status</th>
+        </tr>
+    </thead>
+    <tbody>
+        <% orders.forEach(function(order) { %>
+        <tr>
+            <td><strong>#<%= order.id %></strong></td>
+            <td><%= new Date(order.created_at).toLocaleDateString('en-US', {month:'short', day:'numeric', year:'numeric'}) %></td>
+            <td><%= order.shipping_name %></td>
+            <td><strong>$<%= parseFloat(order.total_price).toFixed(2) %></strong></td>
+            <td>
+                <span class="badge badge-<%= order.status %>"><%= order.status %></span>
+            </td>
+        </tr>
+        <% }); %>
+    </tbody>
+</table>
+
+<% } %>

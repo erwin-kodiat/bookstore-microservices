@@ -1,0 +1,43 @@
+<h1 class="page-title">Login</h1>
+
+<div class="form-card">
+    <% if (errors && errors.general) { %>
+    <div class="alert alert-error"><%= errors.general %></div>
+    <% } %>
+
+    <form method="POST" action="/login">
+        <input type="hidden" name="intended" value="<%= intended || '' %>">
+
+        <div class="form-group">
+            <label for="email">Email Address</label>
+            <input type="email"
+                   id="email"
+                   name="email"
+                   class="form-control"
+                   value="<%= (formData && formData.email) ? formData.email : '' %>"
+                   required
+                   autofocus>
+            <% if (errors && errors.email) { %>
+                <div class="form-error"><%= errors.email %></div>
+            <% } %>
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+            <input type="password"
+                   id="password"
+                   name="password"
+                   class="form-control"
+                   required>
+            <% if (errors && errors.password) { %>
+                <div class="form-error"><%= errors.password %></div>
+            <% } %>
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width:100%">Login</button>
+    </form>
+
+    <p class="text-center mt-3">
+        Don't have an account? <a href="/register">Register</a>
+    </p>
+</div>

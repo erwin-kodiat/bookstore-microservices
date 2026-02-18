@@ -1,0 +1,74 @@
+<h1 class="page-title">Shopping Cart</h1>
+
+<% if (!items || items.length === 0) { %>
+<div class="empty-state">
+    <div class="empty-icon">🛒</div>
+    <p>Your cart is empty.</p>
+    <a href="/" class="btn btn-primary">Browse Books</a>
+</div>
+<% } else { %>
+
+<table class="cart-table">
+    <thead>
+        <tr>
+            <th colspan="2">Book</th>
+            <th>Price</th>
+            <th>Quantity</th>
+            <th>Subtotal</th>
+            <th></th>
+        </tr>
+    </thead>
+    <tbody>
+        <% items.forEach(function(item) { %>
+        <tr>
+            <td style="width:70px">
+                <% if (item.cover_url) { %>
+                    <img class="cart-cover" src="<%= item.cover_url %>" alt="<%= item.title %>">
+                <% } else { %>
+                    <div class="cart-cover" style="background:#eee;display:flex;align-items:center;justify-content:center;font-size:1.5rem">📖</div>
+                <% } %>
+            </td>
+            <td>
+                <a href="/book/<%= item.id %>"><strong><%= item.title %></strong></a><br>
+                <small class="text-muted"><%= item.author %></small>
+            </td>
+            <td>$<%= parseFloat(item.price).toFixed(2) %></td>
+            <td>
+                <form method="POST" action="/cart" style="display:flex;gap:.4rem;align-items:center">
+                    <input type="hidden" name="action" value="update">
+                    <input type="hidden" name="book_id" value="<%= item.id %>">
+                    <input type="number"
+                           name="quantity"
+                           value="<%= item.quantity %>"
+                           min="0"
+                           max="<%= item.stock %>"
+                           class="qty-input">
+                    <button type="submit" class="btn btn-outline btn-sm">Update</button>
+                </form>
+            </td>
+            <td>$<%= parseFloat(item.line_total).toFixed(2) %></td>
+            <td>
+                <form method="POST" action="/cart">
+                    <input type="hidden" name="action" value="remove">
+                    <input type="hidden" name="book_id" value="<%= item.id %>">
+                    <button type="submit" class="btn btn-danger btn-sm"
+                            data-confirm="Remove this item from cart?">&times;</button>
+                </form>
+            </td>
+        </tr>
+        <% }); %>
+    </tbody>
+</table>
+
+<div class="cart-total-row">
+    <div>
+        <span class="cart-total-label">Total:</span>
+        <span class="cart-total-amount">$<%= parseFloat(total).toFixed(2) %></span>
+    </div>
+    <div style="display:flex;gap:1rem">
+        <a href="/" class="btn btn-outline">Continue Shopping</a>
+        <a href="/checkout" class="btn btn-primary">Proceed to Checkout &rarr;</a>
+    </div>
+</div>
+
+<% } %>

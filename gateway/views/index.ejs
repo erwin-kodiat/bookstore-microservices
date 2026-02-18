@@ -1,0 +1,66 @@
+<h1 class="page-title">Browse Books</h1>
+
+<% if (!books || books.length === 0) { %>
+<div class="empty-state">
+    <div class="empty-icon">📚</div>
+    <p>No books in the store yet.</p>
+    <% if (locals.user && user.role === 'admin') { %>
+        <a href="/admin/book-form" class="btn btn-primary">Add First Book</a>
+    <% } %>
+</div>
+<% } else { %>
+
+<div class="books-grid">
+    <% books.forEach(function(book) { %>
+    <div class="book-card">
+        <a href="/book/<%= book.id %>">
+            <% if (book.cover_url) { %>
+                <img class="book-cover"
+                     src="<%= book.cover_url %>"
+                     alt="<%= book.title %>"
+                     loading="lazy"
+                     onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+                <div class="book-cover-placeholder" style="display:none">📖</div>
+            <% } else { %>
+                <div class="book-cover-placeholder">📖</div>
+            <% } %>
+        </a>
+        <div class="book-body">
+            <a href="/book/<%= book.id %>" style="text-decoration:none">
+                <div class="book-title"><%= book.title %></div>
+            </a>
+            <div class="book-author"><%= book.author %></div>
+            <div class="book-price">$<%= parseFloat(book.price).toFixed(2) %></div>
+            <form method="POST" action="/cart">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="book_id" value="<%= book.id %>">
+                <input type="hidden" name="quantity" value="1">
+                <button type="submit" class="btn btn-primary" style="width:100%"
+                    <% if (book.stock < 1) { %>disabled<% } %>>
+                    <%= book.stock < 1 ? 'Out of Stock' : 'Add to Cart' %>
+                </button>
+            </form>
+        </div>
+    </div>
+    <% }); %>
+</div>
+
+<% if (pages > 1) { %>
+<div class="pagination">
+    <% if (page > 1) { %>
+        <a href="/?page=<%= page - 1 %>">&laquo; Prev</a>
+    <% } %>
+    <% for (let i = 1; i <= pages; i++) { %>
+        <% if (i === page) { %>
+            <span class="active"><%= i %></span>
+        <% } else { %>
+            <a href="/?page=<%= i %>"><%= i %></a>
+        <% } %>
+    <% } %>
+    <% if (page < pages) { %>
+        <a href="/?page=<%= page + 1 %>">Next &raquo;</a>
+    <% } %>
+</div>
+<% } %>
+
+<% } %>

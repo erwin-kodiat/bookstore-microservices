@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title><%= pageTitle %> — Bookstore</title>
+    <link rel="stylesheet" href="/assets/css/app.css">
+</head>
+<body>
+
+<nav class="navbar">
+    <div class="nav-inner">
+        <a href="/" class="nav-brand">📚 Bookstore</a>
+        <div class="nav-links">
+            <a href="/">Books</a>
+            <% if (locals.user) { %>
+                <a href="/orders">My Orders</a>
+                <% if (user.role === 'admin') { %>
+                    <a href="/admin" class="nav-admin">Admin</a>
+                <% } %>
+                <form method="POST" action="/logout" class="logout-form">
+                    <button type="submit" class="btn-nav-logout">
+                        <%= user.name %> &nbsp;·&nbsp; Logout
+                    </button>
+                </form>
+            <% } else { %>
+                <a href="/login">Login</a>
+                <a href="/register" class="btn-nav-register">Register</a>
+            <% } %>
+            <a href="/cart" class="nav-cart">
+                🛒 Cart
+                <% if (locals.cartCount > 0) { %>
+                    <span class="cart-badge"><%= cartCount %></span>
+                <% } %>
+            </a>
+        </div>
+    </div>
+</nav>
+
+<main class="main-content">
+
+<% if (locals.flash_success) { %>
+<div class="alert alert-success"><%= flash_success %></div>
+<% } %>
+<% if (locals.flash_error) { %>
+<div class="alert alert-error"><%= flash_error %></div>
+<% } %>
+<% if (locals.flash_info) { %>
+<div class="alert alert-info"><%= flash_info %></div>
+<% } %>

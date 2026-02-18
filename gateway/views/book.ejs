@@ -1,0 +1,51 @@
+<p class="mb-2"><a href="/">&larr; Back to Books</a></p>
+
+<div class="book-detail">
+    <div>
+        <% if (book.cover_url) { %>
+            <img class="book-detail-cover"
+                 src="<%= book.cover_url %>"
+                 alt="<%= book.title %>"
+                 onerror="this.style.display='none';this.nextElementSibling.style.display='flex'">
+            <div class="book-cover-placeholder" style="display:none;height:320px">📖</div>
+        <% } else { %>
+            <div class="book-cover-placeholder" style="height:320px">📖</div>
+        <% } %>
+    </div>
+
+    <div>
+        <h1 class="book-detail-title"><%= book.title %></h1>
+        <p class="book-detail-author">by <%= book.author %></p>
+        <p class="book-detail-price">$<%= parseFloat(book.price).toFixed(2) %></p>
+
+        <div class="book-detail-desc"><%- book.description ? book.description.replace(/\n/g, '<br>') : '' %></div>
+
+        <p class="book-stock">
+            <% if (book.stock > 0) { %>
+                ✅ In stock (<%= book.stock %> available)
+            <% } else { %>
+                ❌ Out of stock
+            <% } %>
+        </p>
+
+        <% if (book.stock > 0) { %>
+        <form method="POST" action="/cart">
+            <input type="hidden" name="action" value="add">
+            <input type="hidden" name="book_id" value="<%= book.id %>">
+            <div class="qty-row">
+                <label for="quantity"><strong>Qty:</strong></label>
+                <input type="number"
+                       id="quantity"
+                       name="quantity"
+                       value="1"
+                       min="1"
+                       max="<%= book.stock %>"
+                       class="qty-input">
+            </div>
+            <button type="submit" class="btn btn-primary btn-lg">Add to Cart 🛒</button>
+        </form>
+        <% } else { %>
+            <button class="btn btn-primary btn-lg" disabled>Out of Stock</button>
+        <% } %>
+    </div>
+</div>

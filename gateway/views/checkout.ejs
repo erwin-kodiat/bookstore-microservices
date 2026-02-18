@@ -1,0 +1,66 @@
+<h1 class="page-title">Checkout</h1>
+
+<% if (errors && errors.general) { %>
+<div class="alert alert-error"><%= errors.general %></div>
+<% } %>
+
+<div style="display:grid;grid-template-columns:1fr 380px;gap:2rem">
+
+    <div>
+        <div style="background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:2rem">
+            <h2 class="section-title">Shipping Information</h2>
+            <form method="POST" action="/checkout">
+                <div class="form-group">
+                    <label for="shipping_name">Full Name *</label>
+                    <input type="text"
+                           id="shipping_name"
+                           name="shipping_name"
+                           class="form-control"
+                           value="<%= (formData && formData.shipping_name) ? formData.shipping_name : (user ? user.name : '') %>"
+                           required>
+                    <% if (errors && errors.shipping_name) { %>
+                        <div class="form-error"><%= errors.shipping_name %></div>
+                    <% } %>
+                </div>
+                <div class="form-group">
+                    <label for="shipping_address">Shipping Address *</label>
+                    <textarea id="shipping_address"
+                              name="shipping_address"
+                              class="form-control"
+                              rows="4"
+                              required><%= (formData && formData.shipping_address) ? formData.shipping_address : '' %></textarea>
+                    <% if (errors && errors.shipping_address) { %>
+                        <div class="form-error"><%= errors.shipping_address %></div>
+                    <% } %>
+                </div>
+                <button type="submit" class="btn btn-primary btn-lg" style="width:100%">
+                    Place Order
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div>
+        <div style="background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:1.5rem">
+            <h2 class="section-title">Order Summary</h2>
+            <table style="width:100%;border-collapse:collapse">
+                <% items.forEach(function(item) { %>
+                <tr>
+                    <td style="padding:.5rem 0;border-bottom:1px solid #dee2e6">
+                        <%= item.title %><br>
+                        <small class="text-muted">× <%= item.quantity %></small>
+                    </td>
+                    <td style="padding:.5rem 0;border-bottom:1px solid #dee2e6;text-align:right;white-space:nowrap">
+                        $<%= parseFloat(item.line_total).toFixed(2) %>
+                    </td>
+                </tr>
+                <% }); %>
+            </table>
+            <div style="margin-top:1rem;display:flex;justify-content:space-between;align-items:center">
+                <strong style="font-size:1.1rem">Total</strong>
+                <span style="font-size:1.4rem;font-weight:700;color:#e94560">$<%= parseFloat(total).toFixed(2) %></span>
+            </div>
+        </div>
+    </div>
+
+</div>
